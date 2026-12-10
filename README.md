@@ -1,46 +1,51 @@
-# MultiWOZ-PTBR
+# MultiWOZ 2.2 in Brazilian Portuguese
 
-Esse projeto tem como objetivo realizar a tradução para português-brasileiro do [MultiWOZ](https://github.com/budzianowski/multiwoz), que foi originalmente criado em inglês.
+MultiWOZ-PTBR adapts the English [MultiWOZ](https://github.com/budzianowski/multiwoz) task-oriented dialogue corpus for research in Brazilian Portuguese. The team used Google Cloud Translate to translate utterances and slot values. The main contribution of this fork is the translated data and the notebooks for checking how annotations align with the new wording.
 
-## Como a tradução foi feita
+The original domains and task structure remain visible in the [schema](data/MultiWOZ_2.2/schema.json). Treat the model code at the repository root as inherited from the upstream project when deciding what to reuse.
 
-O serviço [Google Cloud Translate](https://cloud.google.com/translate) foi utilizado para realizar a tradução das 'utterances' e dos 'slot_values' dentro de cada json.
+## Read a dialogue
 
-## Arquivos Traduzidos
-Os arquivos traduzidos se encontram nas pastas:
- - data/MultiWOZ_2.2/dev/
- - data/MultiWOZ_2.2/test/
- - data/MultiWOZ_2.2/train/
+The translated files live under [data/MultiWOZ_2.2](data/MultiWOZ_2.2/). There are 17 [training files](data/MultiWOZ_2.2/train/), two [development files](data/MultiWOZ_2.2/dev/) and two [test files](data/MultiWOZ_2.2/test/).
 
-## Limitações
+From the repository root, this example prints the first exchange in the development set using only the Python standard library.
 
-O serviço de tradução escolhido para esse projeto utiliza mecanismos que consideram diversos dados para realizar a tradução, o que pode alterar os resultados quando traduzindo palavras iguais. Esses mecanismos geralmente trazem grandes benefícios aos resultados, mas podem gerar discrepâncias se as frases sendo traduzidas precisarem ter os mesmos termos para palavras-chave.
+```python
+import json
+from pathlib import Path
 
-Esse comportamento teve um impacto negativo nos resultados das traduções, onde as traduções dos 'slot_values' acabaram ficando diferentes das palavras utilizadas dentro das 'uterrance'. 
+path = Path("data/MultiWOZ_2.2/dev/dialogues_001.json")
+dialogue = json.loads(path.read_text(encoding="utf-8"))[0]
+for turn in dialogue["turns"][:2]:
+    print(turn["speaker"], turn["utterance"])
+```
 
-Atualmente, cerca de 9% dos meta-dados ainda apresentam alguma discrepância das frases traduzidas.
+Inspect `turn["frames"]` alongside the text to see the annotations. The [format notes](data/MultiWOZ_2.2/README.md) describe the MultiWOZ 2.2 fields and ontology.
 
-Total de acertos 23530
+## Why alignment needs review
 
-Total de inconsistências: 2358
+A value translated in isolation can differ from the wording chosen in context. For example, a restaurant request might say *no centro* while a separately translated area label reads *centro da cidade*. The meaning is close, but an exact span lookup will fail. Translation can also move the start and end of a matching phrase.
 
-## Como melhorar os resultados
+The project originally reported **23,530 matches and 2,358 inconsistencies**. That is about 9.1% of the 25,888 checks. This historical figure describes annotation alignment. It does not measure overall translation quality or the share of dialogues with errors.
 
-Para auxiliar no processo de identificação de inconsistências e ajustes, o script `improve_multiwoz-ptbr.ipynb` é fornecido. Com esse script é possível identificar quais 'slot_values' tem maior ocorrência de problemas e adicionar um caso específico para esse problema ser solucionado no próprio script.
+For span-sensitive tasks, check the annotations against the exact files you use. Two notebooks support that work.
 
+- [Inspect recurring mismatches](improve_multiwoz_ptbr.ipynb) and add handling for specific translation patterns.
+- [Review start and end offsets](data/MultiWOZ_2.2/corrigir_start_end_multiwoz_ptbr.ipynb) in the translated utterances.
 
+Read the notebook cells before running them. They can fetch files and recreate the relative `new/` directory, deleting previous contents. Use a separate working directory and keep a copy of any manual corrections.
 
+## Contributors and attribution
 
-## Projeto
+The Brazilian Portuguese adaptation was a collaborative project.
 
-O desenvolvimento desse projeto contou com a colaboração de:
+| Role | Contributors |
+| --- | --- |
+| Project coordinator | Júlio César dos Reis |
+| Associate researcher | Leandro A. Villas |
+| Postdoctoral researchers | Allan M. de Souza and Rafael Roque |
+| Doctoral researcher | Matheus Ferraroni Sanches |
+| Master's students | Jader and Paula Jeniffer dos Santos |
+| Undergraduate students | Andreis and Henrique |
 
-- Júlio César dos Reis - Coordenador do Projeto
-- Leandro A. Villas - Pesquisador Associado
-- Allan M. de Souza - Pós-Doutorado
-- Rafael Roque - Pós-Doutorado
-- Matheus Ferraroni Sanches - Doutorado
-- Jader - Mestrado
-- Paula Jeniffer dos Santos - Mestrado
-- Andreis - Graduação
-- Henrique - Graduação
+When using the adaptation, credit the translation team and the [original MultiWOZ project](https://github.com/budzianowski/multiwoz). Consult the [repository license](LICENSE) and the applicable upstream dataset terms for your use case.
